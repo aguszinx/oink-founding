@@ -1,0 +1,24 @@
+project_id = "oink-founding"
+
+[functions.recover-edit]
+verify_jwt = true
+
+[auth]
+enable_anonymous_sign_ins = true
+
+[auth.captcha]
+enabled = true
+provider = "hcaptcha"
+secret = "env(SUPABASE_AUTH_CAPTCHA_SECRET)"
+
+[functions.recovery-session]
+verify_jwt = false
+
+[functions.project]
+verify_jwt = false
+
+[functions.contribution]
+verify_jwt = true
+
+[functions.reconcile]
+verify_jwt = false

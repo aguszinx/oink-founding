@@ -1,0 +1,66 @@
+{
+  "type": "script",
+  "title": "Aportar · Oink",
+  "description": "Aporte a un proyecto de Oink",
+  "exportAs": "aporte",
+  "args": {
+    "address": "addr_test1qz...DIRECCION_DEL_PROYECTO",
+    "amount": "2000000",
+    "reference": "7d1e4b9a2c6f0e8d3b5a7c9e1f2d4b6a"
+  },
+  "return": {
+    "mode": "last"
+  },
+  "run": {
+    "check": {
+      "type": "macro",
+      "run": "{assert(and(isType('string',get('args.address')),not(isEmptyString(get('args.address'))),cmpBigNum('gt',get('args.amount'),'0'),isType('string',get('args.reference')),not(isEmptyString(get('args.reference')))),'Datos del aporte inválidos')}"
+    },
+    "build": {
+      "type": "buildTx",
+      "title": "Aporte a proyecto en Oink",
+      "tx": {
+        "outputs": {
+          "aporte": {
+            "address": "{get('args.address')}",
+            "assets": [
+              {
+                "policyId": "ada",
+                "assetName": "ada",
+                "quantity": "{get('args.amount')}"
+              }
+            ]
+          }
+        },
+        "auxiliaryData": {
+          "1234": {
+            "v": 1,
+            "t": "aporte",
+            "r": "{get('args.reference')}"
+          },
+          "674": {
+            "msg": [
+              "Oink · aporte a un proyecto"
+            ]
+          }
+        }
+      }
+    },
+    "sign": {
+      "type": "signTxs",
+      "txs": [
+        "{get('cache.build.txHex')}"
+      ]
+    },
+    "submit": {
+      "type": "submitTxs",
+      "txs": "{get('cache.sign')}"
+    },
+    "result": {
+      "type": "macro",
+      "run": {
+        "txHash": "{get('cache.build.txHash')}"
+      }
+    }
+  }
+}

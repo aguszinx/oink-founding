@@ -1,0 +1,2 @@
+-- La limpieza de cuentas Auth queda desactivada por defecto.
+-- La activación y su frecuencia se definirán tras validar Auth y las dependencias reales.

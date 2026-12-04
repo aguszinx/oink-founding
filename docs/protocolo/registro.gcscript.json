@@ -1,0 +1,45 @@
+{
+  "type": "script",
+  "title": "Registrar proyecto · Oink",
+  "description": "Publica el proyecto en la cadena, firmado con la dirección receptora",
+  "exportAs": "registro",
+  "args": {
+    "name": "Huerta comunitaria del barrio",
+    "goal": "500000000"
+  },
+  "return": { "mode": "last" },
+  "run": {
+    "address": { "type": "getCurrentAddress" },
+    "info": { "type": "macro", "run": "{getAddressInfo(get('cache.address'))}" },
+    "check": {
+      "type": "macro",
+      "run": "{assert(and(get('cache.info.isShelley'),get('cache.info.isPaymentKey'),not(isEmptyString(get('cache.info.paymentKeyHash'))),isType('string',get('args.name')),not(isEmptyString(get('args.name'))),cmpBigNum('gt',get('args.goal'),'0')),'La dirección debe ser de una clave de pago y los datos del proyecto son obligatorios')}"
+    },
+    "build": {
+      "type": "buildTx",
+      "title": "Registrar proyecto en Oink",
+      "tx": {
+        "outputs": {
+          "marca": {
+            "address": "{get('cache.address')}",
+            "assets": [{ "policyId": "ada", "assetName": "ada", "quantity": "1" }]
+          }
+        },
+        "requiredSigners": ["{get('cache.info.paymentKeyHash')}"],
+        "auxiliaryData": {
+          "1234": {
+            "v": 1,
+            "t": "proyecto",
+            "a": "{strToMetadataStr(get('cache.address'))}",
+            "g": "{get('args.goal')}",
+            "n": "{strToMetadataStr(get('args.name'))}"
+          },
+          "674": { "msg": ["Oink · registro de proyecto"] }
+        }
+      }
+    },
+    "sign": { "type": "signTxs", "txs": ["{get('cache.build.txHex')}"] },
+    "submit": { "type": "submitTxs", "txs": "{get('cache.sign')}" },
+    "result": { "type": "macro", "run": { "txHash": "{get('cache.build.txHash')}", "address": "{get('cache.address')}" } }
+  }
+}

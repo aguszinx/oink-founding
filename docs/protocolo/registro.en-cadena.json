@@ -1,0 +1,23 @@
+{
+  "_nota": "Ejemplo ilustrativo: hashes, direcciones, comisión y la etiqueta 1234 son valores de ejemplo.",
+  "hash": "1e8a2f4c6b0d9e7a5c3b1f2e4d6a8c0b9f7e5d3c1a2b4f6e8d0c9a7b5e3f1d2c",
+  "block_height": 3120001,
+  "required_signers": ["<paymentKeyHash de la dirección del proyecto>"],
+  "inputs": [
+    { "address": "addr_test1qz...DIRECCION_DEL_PROYECTO", "amount": [{ "unit": "lovelace", "quantity": "20000000" }] }
+  ],
+  "outputs": [
+    { "output_index": 0, "address": "addr_test1qz...DIRECCION_DEL_PROYECTO", "amount": [{ "unit": "lovelace", "quantity": "1000000" }] },
+    { "output_index": 1, "address": "addr_test1qz...DIRECCION_DEL_PROYECTO", "amount": [{ "unit": "lovelace", "quantity": "18810000" }] }
+  ],
+  "metadata": [
+    { "label": "674", "json_metadata": { "msg": ["Oink · registro de proyecto"] } },
+    { "label": "1234", "json_metadata": {
+        "v": 1,
+        "t": "proyecto",
+        "a": ["addr_test1qz...primeros 64 bytes de la dirección", "...resto de la dirección"],
+        "g": "500000000",
+        "n": "Huerta comunitaria del barrio"
+    } }
+  ]
+}

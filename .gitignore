@@ -1,0 +1,32 @@
+# Lista de permitidos: se publica solo lo necesario para construir, probar y
+# entender Oink. Informes, briefs, maquetas, experimentos y salidas quedan afuera.
+/*
+!/.gitignore
+!/.env.example
+!/README.md
+!/index.html
+!/package.json
+!/package-lock.json
+!/vite.config.js
+!/netlify.toml
+!/design_draft.md
+!/public/
+!/src/
+!/tests/
+!/supabase/
+!/docs/
+
+# Dentro de las carpetas permitidas
+/docs/*
+!/docs/protocolo/
+/supabase/.temp/
+/tests/__pycache__/
+/tests/*.py
+/tests/graphql-discovery-*.test.mjs
+
+# Secretos y dependencias, por si se agregan en otro lugar
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
