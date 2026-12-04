@@ -21,6 +21,7 @@
     "vite": "^7.3.8"
   },
   "private": true,
+  "license": "MIT",
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.14"
   },

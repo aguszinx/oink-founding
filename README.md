@@ -94,3 +94,7 @@ Las pruebas usan `node:test` y cubren el script de pago, la dirección de retorn
 - Solo Preprod y aportes fijos de 2 tADA.
 - GameChanger agrega a cada pago una salida propia de 1 tADA (recompensa del nodo, etiqueta 73), así que quien aporta paga más que los 2 tADA del aporte.
 - El acceso del creador usa Google; la recuperación por firma de la billetera existe en el servidor pero no en la interfaz.
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).
