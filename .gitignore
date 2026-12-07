@@ -19,6 +19,7 @@
 
 # Dentro de las carpetas permitidas
 /docs/*
+!/docs/capturas/
 !/docs/protocolo/
 /supabase/.temp/
 /tests/__pycache__/

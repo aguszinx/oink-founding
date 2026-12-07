@@ -1,8 +1,59 @@
 # Oink Founding
 
-Oink Founding es una plataforma de micromecenazgo sobre Cardano. Una persona publica un proyecto con su dirección receptora y otras personas le aportan desde su propia billetera con [GameChanger Wallet](https://gamechanger.finance/). El pago va directo de la billetera de quien aporta a la del proyecto: Oink nunca custodia fondos.
+> Micromecenazgo no custodial sobre Cardano, pensado para cobrar en **stablecoins**.
 
-Esta versión es un MVP que funciona en **Cardano Preprod**, la red de prueba, con aportes fijos de 2 tADA.
+Oink Founding permite que cualquier persona publique un proyecto y reciba aportes directamente en su billetera, sin intermediarios que retengan los fondos. Quien aporta firma el pago con [GameChanger Wallet](https://gamechanger.finance/); Oink solo arma la intención de pago, la referencia y verifica el resultado en la cadena. **Oink nunca custodia fondos.**
+
+## Por qué stablecoins
+
+El objetivo del producto es que los proyectos se financien en **stablecoins nativas de Cardano** (por ejemplo USDM, DJED o iUSD), no en ADA. Para quien crea un proyecto, una meta de «500 USD» tiene sentido; una meta de «1.400 ADA» cambia de valor todos los días. Con una stablecoin:
+
+- la meta y el progreso se leen en una unidad estable;
+- quien aporta sabe exactamente cuánto da;
+- el creador no queda expuesto a la volatilidad entre la campaña y el uso del dinero.
+
+Cardano lo hace natural: las stablecoins son **tokens nativos** (multi-asset en el ledger, sin contratos ERC-20), así que viajan en la misma salida de una transacción que el ADA mínimo que la acompaña. El pago sigue siendo una transferencia directa de billetera a billetera.
+
+### Estado actual
+
+Este MVP corre en **Cardano Preprod** con un aporte fijo de **2 tADA**. Es deliberado: primero validamos de punta a punta el circuito completo —intento, firma en la billetera, retorno, verificación en la cadena, conciliación y recuperación— con el activo más simple. El cambio a stablecoins toca un conjunto acotado de piezas:
+
+| Pieza | Hoy | Con stablecoins |
+|---|---|---|
+| GCScript de pago (`src/lib/gamechanger.js`) | Salida de 2 tADA | Salida con `policyId.assetName` de la stablecoin + ADA mínimo |
+| Verificación (`supabase/functions/_shared/contribution-verification.mjs`) | Compara lovelace en la salida al proyecto | Compara la cantidad del activo (con sus decimales) en la misma salida |
+| Proyecto | Meta en tADA | Meta y activo elegidos al crear, fijos después |
+| Totales | Suma en lovelace | Suma por activo |
+
+La regla de diseño se mantiene: el aporte se acredita solo cuando la red confirma la salida correcta, a la dirección correcta, con la referencia del intento. Lo que cambia es *qué* se cuenta, no *cómo* se confía.
+
+## Capturas
+
+Capturas tomadas del build local (`npm run dev`) en Preprod.
+
+| Inicio (escritorio) | Inicio (móvil) |
+|---|---|
+| ![Inicio en escritorio](docs/capturas/inicio-desktop.png) | ![Inicio en móvil](docs/capturas/inicio-movil.png) |
+
+**Crear proyecto:** el creador inicia sesión con Google antes de cargar los datos.
+
+![Crear proyecto](docs/capturas/crear-desktop.png)
+
+**Pruebas automatizadas** (`npm test`, Node `node:test` + PGlite):
+
+```
+# tests 76
+# pass 76
+# fail 0
+```
+
+## Decisiones de ingeniería
+
+- **No custodial por construcción.** El backend no tiene claves ni firma transacciones. El pago se arma como GCScript y lo firma quien aporta.
+- **El navegador no es fuente de verdad.** El hash que devuelve la billetera queda «en verificación»; solo una tarea del servidor que consulta la red puede acreditar.
+- **Idempotencia y atomicidad en la base.** La acreditación, la conciliación y la reversión por reorganización son funciones SQL atómicas con guardas de versión; los totales no se pueden contar dos veces.
+- **Recuperación ante pérdidas del retorno.** Si el usuario cierra la pestaña tras pagar, Oink encuentra el pago por la referencia del metadato 674 durante 24 h, y después acepta el hash manualmente.
+- **Preprod = Mainnet.** El código no tiene ramas por red; pasar a Mainnet es configuración, no reescritura.
 
 ## Cómo funciona
 
@@ -91,7 +142,7 @@ Las pruebas usan `node:test` y cubren el script de pago, la dirección de retorn
 
 ## Limitaciones conocidas
 
-- Solo Preprod y aportes fijos de 2 tADA.
+- Solo Preprod y aportes fijos de 2 tADA; el soporte de stablecoins es el siguiente paso (ver «Por qué stablecoins»).
 - GameChanger agrega a cada pago una salida propia de 1 tADA (recompensa del nodo, etiqueta 73), así que quien aporta paga más que los 2 tADA del aporte.
 - El acceso del creador usa Google; la recuperación por firma de la billetera existe en el servidor pero no en la interfaz.
 
